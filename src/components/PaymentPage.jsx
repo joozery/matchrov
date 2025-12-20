@@ -124,8 +124,8 @@ function PaymentPage({ onBack, onPaymentSuccess, packageData }) {
                             onClick={() => setSelectedMethod(method.id)}
                             disabled={!method.available}
                             className={`p-4 rounded-xl border-2 transition-all text-left ${selectedMethod === method.id
-                                    ? 'border-accent-cyan bg-accent-cyan/10'
-                                    : 'border-white/10 bg-[#1a1d2e] hover:border-white/20'
+                                ? 'border-accent-cyan bg-accent-cyan/10'
+                                : 'border-white/10 bg-[#1a1d2e] hover:border-white/20'
                                 } ${!method.available && 'opacity-50 cursor-not-allowed'}`}
                         >
                             <div className="flex items-center gap-3">
@@ -300,6 +300,59 @@ function PaymentPage({ onBack, onPaymentSuccess, packageData }) {
             );
         }
 
+        if (selectedMethod === 'banking') {
+            return (
+                <div className="space-y-4">
+                    <h3 className="text-xl font-bold mb-4">โอนเงินผ่านบัญชีธนาคาร</h3>
+
+                    <div className="bg-[#1a1d2e] p-4 rounded-xl border border-white/10 space-y-4">
+                        <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-[#00cc00] rounded-lg flex items-center justify-center text-white font-bold text-xs">
+                                KBANK
+                            </div>
+                            <div>
+                                <p className="font-bold">ธนาคารกสิกรไทย</p>
+                                <p className="text-sm text-gray-400">บจก. เกมมิคอน (ประเทศไทย)</p>
+                            </div>
+                        </div>
+
+                        <div className="bg-white/5 p-3 rounded-lg flex justify-between items-center group cursor-pointer hover:bg-white/10 transition-colors"
+                            onClick={() => navigator.clipboard.writeText('012-3-45678-9')}
+                        >
+                            <div>
+                                <p className="text-xs text-gray-400">เลขที่บัญชี</p>
+                                <p className="text-xl font-mono font-bold tracking-wider text-accent-cyan">012-3-45678-9</p>
+                            </div>
+                            <span className="text-xs bg-white/10 px-2 py-1 rounded text-gray-300 group-hover:bg-accent-cyan group-hover:text-black transition-colors">Copy</span>
+                        </div>
+                    </div>
+
+                    <div className="text-center p-4 bg-[#1a1d2e] rounded-xl border border-white/5">
+                        <p className="text-sm text-gray-400 mb-2">ยอดโอนที่ต้องชำระ</p>
+                        <p className="text-3xl font-bold text-accent-cyan">฿{packageData?.price || 0}</p>
+                        <p className="text-xs text-red-400 mt-2">*กรุณาโอนยอดให้ตรงจุดทศนิยมเพื่อให้ระบบตรวจสอบได้รวดเร็ว</p>
+                    </div>
+
+                    <div className="p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-xl flex gap-3 items-start">
+                        <IoShield className="text-yellow-500 mt-0.5 shrink-0" />
+                        <p className="text-xs text-yellow-200">
+                            หลังจากโอนเงินเรียบร้อยแล้ว กรุณากดปุ่ม "แจ้งโอนเงิน" ด้านล่าง ระบบจะใช้เวลาตรวจสอบประมาณ 1-3 นาที
+                        </p>
+                    </div>
+
+                    <button
+                        onClick={() => {
+                            setPaymentStep('processing');
+                            setTimeout(() => setPaymentStep('success'), 3000);
+                        }}
+                        className="w-full py-3 bg-gradient-to-r from-accent-cyan to-accent-purple rounded-xl font-bold text-white hover:scale-105 transition-all"
+                    >
+                        แจ้งโอนเงิน
+                    </button>
+                </div>
+            );
+        }
+
         return null;
     };
 
@@ -327,11 +380,24 @@ function PaymentPage({ onBack, onPaymentSuccess, packageData }) {
                 <div className="bg-[#252938]/80 rounded-2xl p-6 max-w-md mx-auto mb-6">
                     <div className="flex items-center justify-between mb-4">
                         <span className="text-gray-400">แพ็คเกจ</span>
-                        <span className="font-bold">{packageData?.name}</span>
+                        <span className="font-bold">
+                            {packageData?.diamonds
+                                ? `${packageData.diamonds.toLocaleString()} เพชร`
+                                : packageData?.name
+                            }
+                        </span>
                     </div>
+                    {packageData?.bonus > 0 && (
+                        <div className="flex items-center justify-between mb-4">
+                            <span className="text-gray-400">โบนัส</span>
+                            <span className="font-bold text-accent-gold">+{packageData.bonus} เพชร</span>
+                        </div>
+                    )}
                     <div className="flex items-center justify-between mb-4">
-                        <span className="text-gray-400">ระยะเวลา</span>
-                        <span className="font-bold">{packageData?.duration}</span>
+                        <span className="text-gray-400">รายละเอียด</span>
+                        <span className="font-bold">
+                            {packageData?.diamonds ? 'เติมเงินสำเร็จ' : packageData?.duration}
+                        </span>
                     </div>
                     <div className="flex items-center justify-between pt-4 border-t border-white/10">
                         <span className="text-gray-400">ยอดชำระ</span>
@@ -381,12 +447,19 @@ function PaymentPage({ onBack, onPaymentSuccess, packageData }) {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-400 mb-1">แพ็คเกจที่เลือก</p>
-                                <h3 className="text-xl font-bold">{packageData?.name || 'Premium Package'}</h3>
-                                <p className="text-sm text-gray-400">{packageData?.duration || '30 วัน'}</p>
+                                <h3 className="text-xl font-bold">
+                                    {packageData?.diamonds
+                                        ? `${packageData.diamonds.toLocaleString()} เพชร ${packageData.bonus ? `(+${packageData.bonus})` : ''}`
+                                        : (packageData?.name || 'Premium Package')
+                                    }
+                                </h3>
+                                <p className="text-sm text-gray-400">
+                                    {packageData?.diamonds ? 'เติมเพชร' : (packageData?.duration || '30 วัน')}
+                                </p>
                             </div>
                             <div className="text-right">
                                 <p className="text-sm text-gray-400 mb-1">ยอดชำระ</p>
-                                <p className="text-3xl font-bold text-accent-cyan">฿{packageData?.price || 299}</p>
+                                <p className="text-3xl font-bold text-accent-cyan">฿{packageData?.price || 0}</p>
                             </div>
                         </div>
                     </div>

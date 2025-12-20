@@ -1,174 +1,514 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { IoArrowForward, IoCheckmarkCircle, IoGameController, IoHappy, IoFlame } from 'react-icons/io5';
+import { IoArrowForward, IoArrowBack, IoCheckmarkCircle } from 'react-icons/io5';
 
-const questions = [
+const quizQuestions = [
     {
-        id: 1,
-        question: "เพื่อนร่วมทีมแย่งบัฟ Jungle ของคุณไป ทั้งที่คุณปิงบอกแล้ว...",
-        factor: 'E', // Emotional Stability
+        id: 'name',
+        question: "What's your name?",
+        questionTH: "ชื่อของคุณ",
+        type: 'text',
+        required: true
+    },
+    {
+        id: 'gender',
+        question: "What is your gender?",
+        questionTH: "เพศของคุณ",
+        type: 'radio',
+        required: true,
         options: [
-            { text: "ด่ากราด! หรือ AFK ประท้วงเลย (ช่างมัน)", score: 0.1 },
-            { text: "หัวร้อนนิดหน่อย บ่นในแชท", score: 0.4 },
-            { text: "ถอนหายใจ แล้วพยายามฟาร์มต่อเงียบๆ", score: 0.7 },
-            { text: "ไม่เป็นไร พิมพ์บอก 'ใจเย็นๆ แบ่งกัน' แล้วเล่นต่อ", score: 1.0 }
+            { value: 'male', label: 'MALE', labelTH: 'ชาย' },
+            { value: 'female', label: 'FEMALE', labelTH: 'หญิง' }
         ]
     },
     {
-        id: 2,
-        question: "ทีมกำลังเสียเปรียบหนักมาก ป้อมในแตกหมด...",
-        factor: 'K', // Kindness & Resilience
+        id: 'age',
+        question: "What's your age?",
+        questionTH: "อายุของคุณ",
+        type: 'number',
+        required: true
+    },
+    {
+        id: 'playRov',
+        question: "Do you play RoV or not?",
+        questionTH: "คุณเล่น RoV หรือไม่",
+        type: 'radio',
+        required: true,
         options: [
-            { text: "กดยอมแพ้ (Surrender) ทันที เสียเวลา", score: 0.1 },
-            { text: "โทษเพื่อนร่วมทีมว่า 'เลิกแจกได้ยัง'", score: 0.3 },
-            { text: "พยายามกันบ้านเงียบๆ เผื่อพลิก", score: 0.7 },
-            { text: "พิมพ์กระตุ้นทีม 'ยังไหวนะ กันบ้านๆ รอสวยๆ'", score: 1.0 }
+            { value: 'yes', label: 'YES', labelTH: 'เล่น' },
+            { value: 'no', label: 'NO', labelTH: 'ไม่เล่น' }
         ]
     },
     {
-        id: 3,
-        question: "Support เดินหลงไปตายแถมพาคุณตายด้วย...",
-        factor: 'K', // Kindness
+        id: 'whyPlayRov',
+        question: "Why are you play RoV?",
+        questionTH: "ทำไมคุณถึงเล่น RoV",
+        type: 'radio',
+        required: true,
         options: [
-            { text: "พิมพ์ด่า 'โง่จริงๆ ลบเกมเถอะ'", score: 0.0 },
-            { text: "กดย้ำๆ ใส่ศพ หรือปิงเครื่องหมายคำถามรัวๆ", score: 0.3 },
-            { text: "เซ็ง แต่ก็เงียบไว้ รอเกิดใหม่", score: 0.7 },
-            { text: "บอก 'ไม่เป็นไร เอาใหม่ๆ' (My Bad)", score: 1.0 }
+            { value: 'fun', label: 'Just for fun', labelTH: 'เพื่อความสนุก' },
+            { value: 'rank', label: 'To climb rank seriously', labelTH: 'เพื่อไต่แรงค์' },
+            { value: 'friends', label: 'To play with friends', labelTH: 'เพื่อเล่นกับเพื่อน' },
+            { value: 'mix', label: 'A mix of fun and competition', labelTH: 'เพื่อความสนุกและการแข่งขัน' }
         ]
     },
     {
-        id: 4,
-        question: "สไตล์การคอลเกมของคุณเป็นแบบไหน?",
-        factor: 'V', // Vibe / Leadership
+        id: 'playFrequency',
+        question: "How often do you play RoV?",
+        questionTH: "เล่น RoV บ่อยแค่ไหน",
+        type: 'radio',
+        required: true,
         options: [
-            { text: "เงียบกริบ โฟกัสแต่จอตัวเอง", score: 0.2 },
-            { text: "คอลเฉพาะจังหวะสำคัญ (มังกร/ป้อม)", score: 0.6 },
-            { text: "ช่างพูด ชวนคุย เล่นมุกตลก", score: 0.8 },
-            { text: "สั่งการดุเดือด ผู้นำทีมตัวจริง", score: 1.0 }
+            { value: 'everyday', label: 'Everyday', labelTH: 'ทุกวัน' },
+            { value: '3-5days', label: '3-5 days per week', labelTH: '3-5 วันต่อสัปดาห์' },
+            { value: 'weekend', label: 'Weekend only', labelTH: 'เฉพาะวันหยุด' },
+            { value: 'rarely', label: 'Rarely', labelTH: 'นานๆ ครั้ง' }
         ]
     },
     {
-        id: 5,
-        question: "ถ้าเจอคนเล่นไม่ดีในทีม คุณจะทำยังไงหลังจบเกม?",
-        factor: 'E', // Emotional Stability
+        id: 'playDuration',
+        question: "How long do you play per day?",
+        questionTH: "เล่นนานแค่ไหนต่อวัน",
+        type: 'radio',
+        required: true,
         options: [
-            { text: "แอดเพื่อนไปด่าต่อใน DM", score: 0.0 },
-            { text: "โพสต์ประจานในกลุ่ม", score: 0.2 },
-            { text: "กด Report เงียบๆ", score: 0.8 },
-            { text: "ปล่อยวาง เริ่มเกมใหม่ทันที", score: 1.0 }
+            { value: '<30min', label: 'Less than 30 min per day', labelTH: 'น้อยกว่า 30 นาทีต่อวัน' },
+            { value: '1-2hr', label: '1-2 hours per day', labelTH: '1-2 ชั่วโมงต่อวัน' },
+            { value: '>3hr', label: 'More than 3 hours per day', labelTH: 'มากกว่า 3 ชั่วโมงต่อวัน' }
         ]
+    },
+    {
+        id: 'playTime',
+        question: "What time do you usually play?",
+        questionTH: "เวลาใด",
+        type: 'checkbox',
+        required: true,
+        options: [
+            { value: 'morning', label: 'Morning (6:00-12:00)', labelTH: 'เช้า (6:00-12:00)' },
+            { value: 'afternoon', label: 'Afternoon (12:01-18:00)', labelTH: 'บ่าย (12:01-18:00)' },
+            { value: 'evening', label: 'Evening (18:01-21:00)', labelTH: 'เย็น (18:01-21:00)' },
+            { value: 'latenight', label: 'Late night (21:01-05:00)', labelTH: 'ดึก (21:01-05:00)' }
+        ]
+    },
+    {
+        id: 'preferMode',
+        question: "What's your preferred play mode?",
+        questionTH: "คุณชอบเล่นในโหมดใด",
+        type: 'radio',
+        required: true,
+        options: [
+            { value: 'normal', label: 'NORMAL', labelTH: 'ปกติ' },
+            { value: 'rank', label: 'RANK', labelTH: 'แรงค์' }
+        ]
+    },
+    {
+        id: 'teammatePrefer',
+        question: "What kind of teammate do you prefer?",
+        questionTH: "เพื่อนร่วมทีมแบบใดที่คุณชอบมากกว่า",
+        type: 'radio',
+        required: true,
+        options: [
+            { value: 'supportive', label: 'Supportive and kind', labelTH: 'ให้กำลังใจเก่งและใจดี' },
+            { value: 'skilled', label: 'Skilled and serious', labelTH: 'เก่งและซีเรียส' },
+            { value: 'funny', label: 'Funny and easy-going', labelTH: 'ตลก เข้าถึงได้ง่าย' }
+        ]
+    },
+    {
+        id: 'mindset',
+        question: "What's your usual mindset in games?",
+        questionTH: "เวลาเล่นเกม คุณมีมุมมองหรือแนวคิดแบบใด",
+        type: 'radio',
+        required: true,
+        options: [
+            { value: 'chill', label: 'Chill and Casual', labelTH: 'เล่นชิลๆ สบายๆ' },
+            { value: 'strategic', label: 'Focus and strategic', labelTH: 'เล่นแบบมีสมาธิ วางแผนเป็นหลัก' },
+            { value: 'social', label: 'Social and playful', labelTH: 'เข้าสังคมแบบเอาสนุก' },
+            { value: 'competitive', label: 'Hardcore competitive', labelTH: 'เน้นการแข่งขันแบบสุดตัว' }
+        ]
+    },
+    {
+        id: 'rank',
+        question: "What is your rank?",
+        questionTH: "แรงค์ของคุณ",
+        type: 'radio',
+        required: true,
+        options: [
+            { value: 'bronze', label: 'BRONZE', labelTH: 'บรอนซ์' },
+            { value: 'silver', label: 'SILVER', labelTH: 'ซิลเวอร์' },
+            { value: 'gold', label: 'GOLD', labelTH: 'โกลด์' },
+            { value: 'platinum', label: 'PLATINUM', labelTH: 'แพลทินัม' },
+            { value: 'diamond', label: 'DIAMOND', labelTH: 'ไดมอนด์' },
+            { value: 'commander', label: 'COMMANDER', labelTH: 'คอมมานเดอร์' },
+            { value: 'conqueror', label: 'CONQUEROR', labelTH: 'คอนเควอเรอร์' },
+            { value: 'supreme', label: 'SUPREME', labelTH: 'ซูพรีม' }
+        ]
+    },
+    {
+        id: 'mainRole',
+        question: "What is your main role?",
+        questionTH: "ตำแหน่งหลักของคุณ",
+        type: 'radio',
+        required: true,
+        options: [
+            { value: 'jungle', label: 'Jungle', labelTH: 'จังเกิล' },
+            { value: 'mage', label: 'Mage', labelTH: 'เมจ' },
+            { value: 'carry', label: 'Carry', labelTH: 'แครี่' },
+            { value: 'support', label: 'Support/Roaming', labelTH: 'ซัพพอร์ต/โรมมิ่ง' },
+            { value: 'offlane', label: 'Offlane/Solo', labelTH: 'ออฟเลน/โซโล' }
+        ]
+    },
+    {
+        id: 'backupRole',
+        question: "What is your backup role if your main role is taken?",
+        questionTH: "ตำแหน่งรองของคุณ เมื่อตำแหน่งหลักถูกแย่ง",
+        type: 'radio',
+        required: true,
+        options: [
+            { value: 'jungle', label: 'Jungle', labelTH: 'จังเกิล' },
+            { value: 'mage', label: 'Mage', labelTH: 'เมจ' },
+            { value: 'carry', label: 'Carry', labelTH: 'แครี่' },
+            { value: 'support', label: 'Support/Roaming', labelTH: 'ซัพพอร์ต/โรมมิ่ง' },
+            { value: 'offlane', label: 'Offlane/Solo', labelTH: 'ออฟเลน/โซโล' }
+        ]
+    },
+    {
+        id: 'communication',
+        question: "How do you usually communicate?",
+        questionTH: "ปกติคุณสื่อสารอย่างไรในเกม",
+        type: 'radio',
+        required: true,
+        options: [
+            { value: 'voice', label: 'Voice chat (Discord, games, etc)', labelTH: 'แชทเสียง (Discord, เกม ฯลฯ)' },
+            { value: 'text', label: 'Quick chat text', labelTH: 'แชทข้อความ' },
+            { value: 'ping', label: 'Pings only', labelTH: 'ปิงอย่างเดียว' },
+            { value: 'quiet', label: "I don't talk much", labelTH: 'ไม่ค่อยพูด' }
+        ]
+    },
+    {
+        id: 'talkingVibe',
+        question: "What's your vibe when talking?",
+        questionTH: "เวลาคุณพูดคุยกับผู้อื่น คุณให้ความรู้สึกแบบใด",
+        type: 'radio',
+        required: true,
+        options: [
+            { value: 'quiet', label: 'Quiet and focused', labelTH: 'ไม่พูดเยอะ เน้นจดจ่อ' },
+            { value: 'strategic', label: 'Clear and strategic', labelTH: 'คุยแบบเคลียร์ๆ เป็นเชิงกลยุทธ์' },
+            { value: 'friendly', label: 'Friendly and casual', labelTH: 'เป็นกันเองและสบายๆ' },
+            { value: 'banter', label: 'Men/banter style', labelTH: 'คุยแบบแมนๆ ล้อกันขำๆ' }
+        ]
+    },
+    {
+        id: 'losingLane',
+        question: "If you're losing lane, how do you react?",
+        questionTH: "ถ้าโดนกดเลน คุณจะทำอย่างไร",
+        type: 'radio',
+        required: true,
+        options: [
+            { value: 'calm', label: 'Stay calm, keep farming', labelTH: 'ไม่หัวร้อน ใจเย็น และโฟกัสฟาร์มต่อ' },
+            { value: 'refocus', label: 'Refocus and try new plays', labelTH: 'รีโฟกัสและหาวิธีเดินเกมใหม่' },
+            { value: 'frustrated', label: 'Get a little frustrated but keep going', labelTH: 'หงุดหงิดเล็กน้อย แต่ก็เล่นต่อไป' },
+            { value: 'tilt', label: 'Tilt/rage easily', labelTH: 'หัวร้อน/หลุดฟอร์ม ง่าย' }
+        ]
+    },
+    {
+        id: 'rankedApproach',
+        question: "What's your approach to ranked?",
+        questionTH: "เวลาเล่นในแรงค์ คุณโฟกัส/เล่นสไตล์แบบไหน",
+        type: 'radio',
+        required: true,
+        options: [
+            { value: 'chill', label: 'Chill, no pressure', labelTH: 'เล่นชิลๆ ไม่กดดัน' },
+            { value: 'tryhard', label: 'Try hard but positive', labelTH: 'พยายามอย่างเต็มที่ แต่ยังคิดบวกเสมอ' },
+            { value: 'competitive', label: 'Competitive, get frustrated sometimes', labelTH: 'แข่งขันอย่างจริงจัง แต่บางทีก็มีหัวร้อน/หงุดหงิดบ้าง' },
+            { value: 'hardcore', label: 'Hardcore grind every game', labelTH: 'ใส่เต็มทุกตา เล่นเอาจริงเอาจังแบบฮาร์ดคอร์' }
+        ]
+    },
+    {
+        id: 'underperformingTeammate',
+        question: "If a teammate is underperforming, what do you do?",
+        questionTH: "ถ้าฟากเพื่อนร่วมทีมฟอร์มตกหรือเล่นไม่ค่อยดีนัก คุณจะทำอย่างไร",
+        type: 'radio',
+        required: true,
+        options: [
+            { value: 'encourage', label: 'Encourage them', labelTH: 'ให้กำลังใจพวกเขา' },
+            { value: 'adapt', label: 'Stay quiet and adapt', labelTH: 'ไม่พูดเยอะ ปรับตัวให้เข้ากับสถานการณ์เอง' },
+            { value: 'tease', label: 'Tease lightly', labelTH: 'แซวนิดๆ หน่อยๆ' },
+            { value: 'annoyed', label: 'Get annoyed', labelTH: 'หงุดหงิด/รำคาญ' }
+        ]
+    },
+    {
+        id: 'loseFight',
+        question: "If your team loses a fight, what do you do?",
+        questionTH: "หากทีมของคุณแพ้ไฟต์ คุณจะทำอย่างไร",
+        type: 'radio',
+        required: true,
+        options: [
+            { value: 'regroup', label: 'Regroup calmly', labelTH: 'ตั้งสติแล้วถอยกลับมารวมกันใหม่อย่างใจเย็น' },
+            { value: 'newplan', label: 'Suggest a new plan', labelTH: 'คิดแผนใหม่' },
+            { value: 'shrug', label: 'Shrug it off', labelTH: 'ปล่อยผ่านไป' },
+            { value: 'blame', label: 'Blame/flame', labelTH: 'โทษคนอื่น/ด่าเพื่อนร่วมทีม' }
+        ]
+    },
+    {
+        id: 'addFriends',
+        question: "Do you add teammates as friends after a match?",
+        questionTH: "เล่นจบแล้ว คุณจะแอดเพื่อนในทีมไหม?",
+        type: 'radio',
+        required: true,
+        options: [
+            { value: 'always', label: 'Always', labelTH: 'แอดตลอด' },
+            { value: 'sometimes', label: 'Sometimes', labelTH: 'แอดบางครั้ง' },
+            { value: 'rarely', label: 'Rarely', labelTH: 'แทบไม่แอดเลย' },
+            { value: 'never', label: 'Never', labelTH: 'ไม่เคย' },
+            { value: 'depends', label: 'Depends (e.g., good at playing, good at talking)', labelTH: 'แล้วแต่สถานการณ์' }
+        ]
+    },
+    {
+        id: 'discordInvite',
+        question: "If invited to a discord/tournament group, how do you react?",
+        questionTH: "หากมีคนชวนคุณเข้าดิสคอร์ต/กลุ่มทัวร์นาเมนต์ คุณจะตอบอย่างไร",
+        type: 'radio',
+        required: true,
+        options: [
+            { value: 'excited', label: 'Excited to join', labelTH: 'ตื่นเต้น พร้อมเข้ากลุ่มเลย' },
+            { value: 'maybe', label: 'Maybe, depends on time', labelTH: 'อาจจะเข้า ขึ้นกับเวลาและสถานการณ์' },
+            { value: 'rarely', label: 'Rarely join', labelTH: 'แทบไม่ค่อยได้เข้าร่วม' },
+            { value: 'decline', label: 'Decline', labelTH: 'ปฏิเสธ' }
+        ]
+    },
+    {
+        id: 'failedStrategy',
+        question: "If your draft/strategy fails, what do you do?",
+        questionTH: "ถ้าหากแผนที่วางไว้ไม่เวิร์ก คุณจะรับมืออย่างไร",
+        type: 'radio',
+        required: true,
+        options: [
+            { value: 'newstrat', label: 'Suggest a new draft/strat', labelTH: 'เสนอกลยุทธ์ทีมใหม่' },
+            { value: 'adapt', label: 'Adapt silently', labelTH: 'ปรับตัวอย่างเงียบๆ' },
+            { value: 'stick', label: 'Stick with the same plan', labelTH: 'ยึดกับแผนเดิม ไม่เปลี่ยนแผน' },
+            { value: 'blame', label: 'Blame the draft/other', labelTH: 'โทษแผน/ทีม' }
+        ]
+    },
+    {
+        id: 'allowMatching',
+        question: "Would you mind if we make match for you with other participants?",
+        questionTH: "คุณยินดีหรือไม่ ถ้าเราจะจับคู่คุณกับผู้เข้าร่วมคนอื่น",
+        type: 'radio',
+        required: true,
+        options: [
+            { value: 'yes', label: 'YES', labelTH: 'ยินดี' },
+            { value: 'no', label: 'NO', labelTH: 'ไม่ยินดี' }
+        ]
+    },
+    {
+        id: 'contact',
+        question: "May we have your contact?",
+        questionTH: "เราสามารถขอช่องทางการติดต่อได้หรือไม่",
+        type: 'text',
+        required: false,
+        placeholder: 'Discord, Line, etc.'
     }
 ];
 
 function PersonalityQuiz({ onComplete, onCancel }) {
-    const [currentQuestion, setCurrentQuestion] = useState(0);
-    const [scores, setScores] = useState({ E: [], K: [], V: [] });
-    const [isCompleted, setIsCompleted] = useState(false);
+    const [currentPage, setCurrentPage] = useState(0);
+    const [answers, setAnswers] = useState({});
+    const questionsPerPage = 5;
+    const totalPages = Math.ceil(quizQuestions.length / questionsPerPage);
 
-    const handleAnswer = (score, factor) => {
-        const newScores = { ...scores };
-        newScores[factor].push(score);
-        setScores(newScores);
+    const currentQuestions = quizQuestions.slice(
+        currentPage * questionsPerPage,
+        (currentPage + 1) * questionsPerPage
+    );
 
-        if (currentQuestion < questions.length - 1) {
-            setCurrentQuestion(prev => prev + 1);
+    const handleInputChange = (questionId, value) => {
+        setAnswers(prev => ({
+            ...prev,
+            [questionId]: value
+        }));
+    };
+
+    const handleCheckboxChange = (questionId, value) => {
+        setAnswers(prev => {
+            const current = prev[questionId] || [];
+            const newValue = current.includes(value)
+                ? current.filter(v => v !== value)
+                : [...current, value];
+            return {
+                ...prev,
+                [questionId]: newValue
+            };
+        });
+    };
+
+    const isPageValid = () => {
+        return currentQuestions.every(q => {
+            if (!q.required) return true;
+            const answer = answers[q.id];
+            if (q.type === 'checkbox') {
+                return answer && answer.length > 0;
+            }
+            return answer && answer.toString().trim() !== '';
+        });
+    };
+
+    const handleNext = () => {
+        if (currentPage < totalPages - 1) {
+            setCurrentPage(prev => prev + 1);
         } else {
-            finishQuiz(newScores);
+            // Submit quiz
+            onComplete({ answers });
         }
     };
 
-    const finishQuiz = (finalScores) => {
-        // Calculate averages
-        const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0.5;
-
-        const result = {
-            E: avg(finalScores.E),
-            K: avg(finalScores.K),
-            V: avg(finalScores.V)
-        };
-
-        setIsCompleted(true);
-        setTimeout(() => {
-            onComplete(result);
-        }, 1500);
+    const handleBack = () => {
+        if (currentPage > 0) {
+            setCurrentPage(prev => prev - 1);
+        }
     };
 
-    if (isCompleted) {
-        return (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1a1d2e]/95 backdrop-blur-xl">
-                <motion.div
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="text-center"
-                >
-                    <div className="w-24 h-24 mx-auto bg-green-500 rounded-full flex items-center justify-center mb-6 shadow-2xl shadow-green-500/50">
-                        <IoCheckmarkCircle size={60} className="text-white" />
-                    </div>
-                    <h2 className="text-3xl font-bold text-white mb-2">วิเคราะห์เสร็จสิ้น!</h2>
-                    <p className="text-gray-400">กำลังอัพเดท Gamer DNA ของคุณ...</p>
-                </motion.div>
-            </div>
-        );
-    }
+    const progress = ((currentPage + 1) / totalPages) * 100;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div className="min-h-screen bg-gradient-to-br from-[#0a0e1a] via-[#1a1d2e] to-[#0a0e1a] flex items-center justify-center p-4">
             <motion.div
-                initial={{ y: 50, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                className="w-full max-w-lg bg-[#252938] rounded-3xl border border-white/10 overflow-hidden shadow-2xl"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="w-full max-w-2xl bg-[#1a1d2e] rounded-3xl shadow-2xl border border-white/10 overflow-hidden"
             >
                 {/* Header */}
-                <div className="bg-gradient-to-r from-accent-purple to-accent-cyan p-6 text-center relative">
-                    <IoGameController className="absolute top-4 left-4 text-white/20 rotate-[-15deg]" size={80} />
-                    <h2 className="text-2xl font-bold text-white relative z-10">Gamer Personality Quiz</h2>
-                    <p className="text-white/80 text-sm relative z-10">คำถามที่ {currentQuestion + 1} / {questions.length}</p>
-
-                    {/* Progress Bar */}
-                    <div className="absolute bottom-0 left-0 h-1.5 bg-black/20 w-full">
+                <div className="bg-gradient-to-r from-accent-purple to-accent-cyan p-6">
+                    <h1 className="text-2xl font-black text-white mb-2">RoV Teammate Matching Quiz</h1>
+                    <p className="text-white/80 text-sm">Page {currentPage + 1} of {totalPages}</p>
+                    <div className="mt-4 h-2 bg-white/20 rounded-full overflow-hidden">
                         <motion.div
-                            className="h-full bg-accent-gold"
-                            initial={{ width: '0%' }}
-                            animate={{ width: `${((currentQuestion + 1) / questions.length) * 100}%` }}
+                            className="h-full bg-white"
+                            initial={{ width: 0 }}
+                            animate={{ width: `${progress}%` }}
+                            transition={{ duration: 0.3 }}
                         />
                     </div>
-
-                    <button
-                        onClick={onCancel}
-                        className="absolute top-4 right-4 text-white/60 hover:text-white transition-colors"
-                    >
-                        ยกเลิก
-                    </button>
                 </div>
 
-                {/* Question Area */}
-                <div className="p-8">
-                    <AnimatePresence mode='wait'>
+                {/* Questions */}
+                <div className="p-8 space-y-6 max-h-[60vh] overflow-y-auto custom-scrollbar">
+                    <AnimatePresence mode="wait">
                         <motion.div
-                            key={currentQuestion}
-                            initial={{ x: 20, opacity: 0 }}
-                            animate={{ x: 0, opacity: 1 }}
-                            exit={{ x: -20, opacity: 0 }}
-                            transition={{ duration: 0.2 }}
+                            key={currentPage}
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -20 }}
+                            className="space-y-6"
                         >
-                            <h3 className="text-xl font-bold text-white mb-8 leading-relaxed">
-                                {questions[currentQuestion].question}
-                            </h3>
+                            {currentQuestions.map((q, idx) => (
+                                <div key={q.id} className="space-y-3">
+                                    <label className="block text-white font-bold">
+                                        {q.question} <span className="text-gray-400 text-sm">({q.questionTH})</span>
+                                        {q.required && <span className="text-accent-red ml-1">*</span>}
+                                    </label>
 
-                            <div className="space-y-3">
-                                {questions[currentQuestion].options.map((option, idx) => (
-                                    <button
-                                        key={idx}
-                                        onClick={() => handleAnswer(option.score, questions[currentQuestion].factor)}
-                                        className="w-full p-4 text-left bg-[#1a1d2e] hovered:bg-white/5 border border-white/5 hover:border-accent-cyan/50 rounded-xl transition-all group flex items-center justify-between"
-                                    >
-                                        <span className="text-gray-300 group-hover:text-white transition-colors">{option.text}</span>
-                                        <IoArrowForward className="opacity-0 group-hover:opacity-100 text-accent-cyan transition-opacity" />
-                                    </button>
-                                ))}
-                            </div>
+                                    {q.type === 'text' && (
+                                        <input
+                                            type="text"
+                                            value={answers[q.id] || ''}
+                                            onChange={(e) => handleInputChange(q.id, e.target.value)}
+                                            placeholder={q.placeholder || ''}
+                                            className="w-full px-4 py-3 bg-[#0f1117] border border-white/10 rounded-xl text-white focus:border-accent-cyan focus:outline-none transition-colors"
+                                        />
+                                    )}
+
+                                    {q.type === 'number' && (
+                                        <input
+                                            type="number"
+                                            value={answers[q.id] || ''}
+                                            onChange={(e) => handleInputChange(q.id, e.target.value)}
+                                            className="w-full px-4 py-3 bg-[#0f1117] border border-white/10 rounded-xl text-white focus:border-accent-cyan focus:outline-none transition-colors"
+                                        />
+                                    )}
+
+                                    {q.type === 'radio' && (
+                                        <div className="space-y-2">
+                                            {q.options.map(opt => (
+                                                <label
+                                                    key={opt.value}
+                                                    className={`flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer ${answers[q.id] === opt.value
+                                                            ? 'bg-accent-purple/20 border-accent-purple'
+                                                            : 'bg-[#0f1117] border-white/10 hover:border-white/30'
+                                                        }`}
+                                                >
+                                                    <input
+                                                        type="radio"
+                                                        name={q.id}
+                                                        value={opt.value}
+                                                        checked={answers[q.id] === opt.value}
+                                                        onChange={(e) => handleInputChange(q.id, e.target.value)}
+                                                        className="w-4 h-4 text-accent-purple"
+                                                    />
+                                                    <span className="text-white flex-1">
+                                                        {opt.label} <span className="text-gray-400 text-sm">({opt.labelTH})</span>
+                                                    </span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {q.type === 'checkbox' && (
+                                        <div className="space-y-2">
+                                            {q.options.map(opt => (
+                                                <label
+                                                    key={opt.value}
+                                                    className={`flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer ${(answers[q.id] || []).includes(opt.value)
+                                                            ? 'bg-accent-cyan/20 border-accent-cyan'
+                                                            : 'bg-[#0f1117] border-white/10 hover:border-white/30'
+                                                        }`}
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        value={opt.value}
+                                                        checked={(answers[q.id] || []).includes(opt.value)}
+                                                        onChange={() => handleCheckboxChange(q.id, opt.value)}
+                                                        className="w-4 h-4 text-accent-cyan"
+                                                    />
+                                                    <span className="text-white flex-1">
+                                                        {opt.label} <span className="text-gray-400 text-sm">({opt.labelTH})</span>
+                                                    </span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
                         </motion.div>
                     </AnimatePresence>
+                </div>
+
+                {/* Footer */}
+                <div className="p-6 bg-[#0f1117] border-t border-white/10 flex justify-between items-center">
+                    <button
+                        onClick={currentPage === 0 ? onCancel : handleBack}
+                        className="px-6 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold transition-colors flex items-center gap-2"
+                    >
+                        <IoArrowBack /> {currentPage === 0 ? 'Cancel' : 'Back'}
+                    </button>
+
+                    <button
+                        onClick={handleNext}
+                        disabled={!isPageValid()}
+                        className={`px-6 py-3 rounded-xl font-bold transition-all flex items-center gap-2 ${isPageValid()
+                                ? 'bg-gradient-to-r from-accent-purple to-accent-cyan text-white hover:shadow-lg hover:shadow-accent-purple/50'
+                                : 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                            }`}
+                    >
+                        {currentPage === totalPages - 1 ? (
+                            <>
+                                Complete <IoCheckmarkCircle />
+                            </>
+                        ) : (
+                            <>
+                                Next <IoArrowForward />
+                            </>
+                        )}
+                    </button>
                 </div>
             </motion.div>
         </div>

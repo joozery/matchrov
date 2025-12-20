@@ -12,14 +12,17 @@ import {
     IoRefresh,
     IoFlame,
     IoFilter,
-    IoOptions
+    IoOptions,
+    IoChatbubbles
 } from 'react-icons/io5';
 import { mockProfiles as initialMockProfiles } from '../data/mockProfiles';
 import { calculateMatchScore } from '../utils/matchmaking';
 
-function ProfileCard({ userProfile }) {
+function ProfileCard({ userProfile, onNavigate }) {
     const [currentIndex, setCurrentIndex] = useState(0);
     const [exitX, setExitX] = useState(0);
+    const [showMatchPopup, setShowMatchPopup] = useState(false);
+    const [matchedProfile, setMatchedProfile] = useState(null);
 
     // 1. Convert User Profile to Matchmaking Format
     const currentUser = useMemo(() => {
@@ -108,11 +111,21 @@ function ProfileCard({ userProfile }) {
     };
 
     const handleLike = () => {
-        setExitX(400);
-        setTimeout(() => {
-            setCurrentIndex((prev) => (prev + 1) % enhancedProfiles.length);
-            setExitX(0);
-        }, 200);
+        // Simulate match detection (40% chance of mutual like)
+        const isMatch = Math.random() < 0.4;
+
+        if (isMatch) {
+            // It's a match!
+            setMatchedProfile(profile);
+            setShowMatchPopup(true);
+        } else {
+            // No match, continue swiping
+            setExitX(400);
+            setTimeout(() => {
+                setCurrentIndex((prev) => (prev + 1) % enhancedProfiles.length);
+                setExitX(0);
+            }, 200);
+        }
     };
 
     const handleSuper = () => {
@@ -141,10 +154,7 @@ function ProfileCard({ userProfile }) {
             {/* App Header */}
             <div className="absolute top-0 left-0 w-full px-8 py-6 flex items-center justify-between z-30 pointer-events-none">
                 <div className="pointer-events-auto">
-                    <h1 className="text-3xl font-black text-white tracking-tighter flex items-center gap-1">
-                        Gami<span className="text-accent-cyan">COn</span>
-                        <span className="w-2 h-2 bg-accent-gold rounded-full animate-pulse ml-0.5 mt-1"></span>
-                    </h1>
+                    <img src="/logo.jpg" alt="GamiCon" className="h-10 w-auto object-contain mb-1 rounded-lg" />
                     <p className="text-xs text-gray-400 font-medium tracking-wide">หาเพื่อนเล่นเกมที่รู้ใจ</p>
                 </div>
 
@@ -155,7 +165,7 @@ function ProfileCard({ userProfile }) {
 
             {/* Match Analysis Badge (New Feature) - Moved down slightly */}
             <div className="absolute top-24 right-4 z-20 bg-black/40 backdrop-blur-md rounded-xl p-3 border border-white/10 flex flex-col items-end animate-slide-in-right scale-90 origin-top-right">
-                <div className="text-xs text-gray-400 uppercase tracking-widest font-bold mb-1">GamiCOn AI Match</div>
+                <div className="text-xs text-gray-400 uppercase tracking-widest font-bold mb-1">Compatibility Score</div>
                 <div className={`text-4xl font-black ${getScoreColor(matchScore)} flex items-center gap-1`}>
                     <IoFlame size={32} />
                     {matchScore}%
@@ -338,38 +348,174 @@ function ProfileCard({ userProfile }) {
                 {currentIndex + 1} / {enhancedProfiles.length}
             </div>
 
+
             {/* Action Buttons */}
-            <div className="flex items-center justify-center gap-6">
+            <div className="flex items-center justify-center gap-4">
+                {/* Rewind */}
                 <button
-                    onClick={handleSkip}
-                    className="w-16 h-16 rounded-full bg-gradient-to-br from-red-500/20 to-red-600/20 border-3 border-red-500 text-red-500 flex items-center justify-center shadow-lg shadow-red-500/30 transition-all hover:scale-110 hover:shadow-xl hover:shadow-red-500/50 active:scale-95"
+                    onClick={handleRefresh}
+                    className="w-14 h-14 rounded-full bg-[#2a2f45] border-2 border-white/10 text-gray-400 flex items-center justify-center shadow-lg transition-all hover:scale-110 hover:border-white/30 active:scale-95"
                 >
-                    <IoClose size={32} />
+                    <IoRefresh size={24} />
                 </button>
 
+                {/* Dislike (X) */}
+                <button
+                    onClick={handleSkip}
+                    className="w-20 h-20 rounded-full bg-[#2a2f45] border-2 border-red-500/50 text-red-500 flex items-center justify-center shadow-lg transition-all hover:scale-110 hover:border-red-500 hover:shadow-red-500/30 active:scale-95"
+                >
+                    <IoClose size={36} />
+                </button>
+
+                {/* Super Like (Star) */}
+                <button
+                    onClick={handleSuper}
+                    className="w-16 h-16 rounded-full bg-[#2a2f45] border-2 border-blue-400/50 text-blue-400 flex items-center justify-center shadow-lg transition-all hover:scale-110 hover:border-blue-400 hover:shadow-blue-400/30 active:scale-95"
+                >
+                    <IoStar size={32} />
+                </button>
+
+                {/* Like (Heart) */}
                 <button
                     onClick={handleLike}
-                    className="w-20 h-20 rounded-full bg-gradient-to-br from-accent-cyan to-[#3ab8b8] border-3 border-accent-cyan text-white flex items-center justify-center shadow-xl shadow-accent-cyan/40 transition-all hover:scale-110 hover:shadow-2xl hover:shadow-accent-cyan/60 active:scale-95"
+                    className="w-20 h-20 rounded-full bg-gradient-to-br from-green-500/20 to-green-600/20 border-3 border-green-500 text-green-500 flex items-center justify-center shadow-xl shadow-green-500/40 transition-all hover:scale-110 hover:shadow-2xl hover:shadow-green-500/60 active:scale-95"
                 >
                     <IoHeart size={36} />
                 </button>
 
+                {/* Boost */}
                 <button
-                    onClick={handleSuper}
-                    className="w-16 h-16 rounded-full bg-gradient-to-br from-accent-gold to-[#ffed4e] border-3 border-accent-gold text-primary flex items-center justify-center shadow-lg shadow-accent-gold/30 transition-all hover:scale-110 hover:shadow-xl hover:shadow-accent-gold/50 active:scale-95"
+                    onClick={() => console.log('Boost clicked')}
+                    className="w-14 h-14 rounded-full bg-[#2a2f45] border-2 border-blue-400/50 text-blue-400 flex items-center justify-center shadow-lg transition-all hover:scale-110 hover:border-blue-400 hover:shadow-blue-400/30 active:scale-95"
                 >
-                    <IoStar size={32} />
+                    <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                    </svg>
                 </button>
             </div>
 
-            {/* Refresh Button */}
-            <button
-                onClick={handleRefresh}
-                className="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-gray-400 hover:text-accent-cyan transition-all"
-            >
-                <IoRefresh size={18} />
-                <span className="text-sm font-semibold">Refresh</span>
-            </button>
+            {/* IT'S A MATCH Popup */}
+            {showMatchPopup && matchedProfile && (
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+                    onClick={(e) => {
+                        if (e.target === e.currentTarget) {
+                            setShowMatchPopup(false);
+                            setExitX(400);
+                            setTimeout(() => {
+                                setCurrentIndex((prev) => (prev + 1) % enhancedProfiles.length);
+                                setExitX(0);
+                            }, 200);
+                        }
+                    }}
+                >
+                    <motion.div
+                        initial={{ scale: 0.8, y: 50 }}
+                        animate={{ scale: 1, y: 0 }}
+                        transition={{ type: "spring", duration: 0.5 }}
+                        className="bg-gradient-to-br from-[#252938] to-[#1a1d2e] rounded-3xl border-2 border-accent-cyan/30 p-8 max-w-md w-full shadow-2xl"
+                    >
+                        {/* Pixel Art Title */}
+                        <div className="text-center mb-6">
+                            <h2 className="text-5xl font-black mb-2 bg-gradient-to-r from-accent-gold via-accent-cyan to-accent-purple bg-clip-text text-transparent animate-pulse"
+                                style={{ fontFamily: "'Press Start 2P', monospace, system-ui" }}
+                            >
+                                IT'S A
+                            </h2>
+                            <h2 className="text-6xl font-black bg-gradient-to-r from-accent-gold via-accent-cyan to-accent-purple bg-clip-text text-transparent"
+                                style={{ fontFamily: "'Press Start 2P', monospace, system-ui" }}
+                            >
+                                MATCH!
+                            </h2>
+                        </div>
+
+                        {/* Subtitle */}
+                        <p className="text-center text-gray-300 mb-8">
+                            You and <span className="font-bold text-accent-cyan">{matchedProfile.name}</span> have liked each other.
+                        </p>
+
+                        {/* Profile Pictures */}
+                        <div className="flex items-center justify-center gap-4 mb-8">
+                            <motion.div
+                                initial={{ x: -100, opacity: 0 }}
+                                animate={{ x: 0, opacity: 1 }}
+                                transition={{ delay: 0.2 }}
+                                className="relative"
+                            >
+                                <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-accent-purple shadow-lg shadow-accent-purple/50">
+                                    <img
+                                        src={userProfile?.avatar || "/avatar.png"}
+                                        alt="You"
+                                        className="w-full h-full object-cover"
+                                    />
+                                </div>
+                                <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-accent-purple rounded-full flex items-center justify-center border-2 border-primary">
+                                    <IoHeart className="text-white" size={16} />
+                                </div>
+                            </motion.div>
+
+                            <motion.div
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                transition={{ delay: 0.4, type: "spring" }}
+                                className="w-12 h-12 rounded-full bg-gradient-to-r from-accent-gold to-accent-cyan flex items-center justify-center"
+                            >
+                                <IoHeart className="text-white" size={24} />
+                            </motion.div>
+
+                            <motion.div
+                                initial={{ x: 100, opacity: 0 }}
+                                animate={{ x: 0, opacity: 1 }}
+                                transition={{ delay: 0.2 }}
+                                className="relative"
+                            >
+                                <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-accent-cyan shadow-lg shadow-accent-cyan/50">
+                                    <img
+                                        src={matchedProfile.image}
+                                        alt={matchedProfile.name}
+                                        className="w-full h-full object-cover"
+                                    />
+                                </div>
+                                <div className="absolute -bottom-2 -left-2 w-8 h-8 bg-accent-cyan rounded-full flex items-center justify-center border-2 border-primary">
+                                    <IoHeart className="text-white" size={16} />
+                                </div>
+                            </motion.div>
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="space-y-3">
+                            <button
+                                onClick={() => {
+                                    setShowMatchPopup(false);
+                                    if (onNavigate) {
+                                        onNavigate('messages', matchedProfile);
+                                    }
+                                }}
+                                className="w-full py-4 bg-gradient-to-r from-accent-purple to-accent-cyan rounded-2xl font-bold text-white shadow-lg hover:shadow-xl hover:scale-105 transition-all flex items-center justify-center gap-2"
+                            >
+                                <IoChatbubbles size={20} />
+                                Send a Message
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setShowMatchPopup(false);
+                                    setExitX(400);
+                                    setTimeout(() => {
+                                        setCurrentIndex((prev) => (prev + 1) % enhancedProfiles.length);
+                                        setExitX(0);
+                                    }, 200);
+                                }}
+                                className="w-full py-4 bg-white/5 hover:bg-white/10 border border-white/20 rounded-2xl font-bold text-gray-300 hover:text-white transition-all"
+                            >
+                                Keep Swiping
+                            </button>
+                        </div>
+                    </motion.div>
+                </motion.div>
+            )
+            }
         </div >
     );
 }

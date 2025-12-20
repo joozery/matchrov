@@ -20,7 +20,7 @@ function Login({ onSwitchToRegister, onLoginSuccess }) {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+        <div className="min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden">
             {/* Gaming Background Image */}
             <div
                 className="absolute inset-0 bg-cover bg-center bg-no-repeat"
